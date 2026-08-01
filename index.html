@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>المصحح الذكي: صحح اختباراتك الورقية بكاميرا الجوال</title>
+<meta name="description" content="تطبيق سعودي يصحح اختبارات التظليل الورقية بكاميرا الجوال فوراً. بدون إنترنت وبدون حسابات. صحح 30 ورقة بأقل من دقيقة، مع إحصائيات لكل سؤال وتصدير الدرجات. جربه مجاناً." />
+<meta name="theme-color" content="#0F172A" />
+<meta property="og:title" content="المصحح الذكي: صحح 30 ورقة بأقل من دقيقة!" />
+<meta property="og:description" content="تصحيح الاختبارات الورقية بكاميرا الجوال، بدون إنترنت. جربه مجاناً من App Store." />
+<meta property="og:image" content="https://seen360.github.io/smartgrader/assets/icon.png" />
+<meta property="og:type" content="website" />
+<link rel="icon" type="image/png" href="assets/icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0F172A;
+  --surface: rgba(30, 41, 59, 0.65);
+  --border: rgba(148, 163, 184, 0.22);
+  --text: #F1F5F9;
+  --dim: #94A3B8;
+  --accent: #3AA7BF;
+  --success: #4ADE80;
+  --orange: #F2A33C;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: 'Cairo', sans-serif;
+  overflow-x: hidden;
+}
+.bg-glow {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(700px 700px at 85% -5%, rgba(58,167,191,0.20), transparent 65%),
+    radial-gradient(600px 600px at 8% 30%, rgba(242,163,60,0.08), transparent 60%);
+}
+.wrap { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+
+/* الشريط العلوي */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 0;
+}
+.topbar .brand { display: flex; align-items: center; gap: 12px; }
+.topbar .brand img { width: 44px; height: 44px; border-radius: 11px; }
+.topbar .brand span { font-weight: 700; font-size: 19px; }
+.topbar a.store-link {
+  color: var(--accent); text-decoration: none; font-weight: 700; font-size: 15px;
+  border: 1.5px solid rgba(58,167,191,0.5); border-radius: 999px; padding: 7px 20px;
+  transition: background 0.2s;
+}
+.topbar a.store-link:hover { background: rgba(58,167,191,0.12); }
+
+/* البطل */
+.hero { text-align: center; padding: 64px 0 40px; }
+.hero h1 {
+  font-weight: 900; font-size: clamp(38px, 7vw, 66px); line-height: 1.5;
+  text-wrap: balance;
+}
+.hero h1 .accent { color: var(--accent); }
+.hero .sub {
+  color: var(--dim); font-size: clamp(17px, 3vw, 21px); line-height: 2;
+  max-width: 640px; margin: 14px auto 0;
+}
+.cta { margin-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.cta a.badge { display: block; filter: drop-shadow(0 0 26px rgba(58,167,191,0.55)); transition: transform 0.2s; }
+.cta a.badge:hover { transform: scale(1.04); }
+.cta a.badge img { width: 220px; display: block; }
+.cta .trial { color: var(--dim); font-size: 15px; }
+.cta .trial b { color: var(--success); font-weight: 700; }
+
+/* الفيديو */
+.demo { padding: 28px 0 20px; display: flex; justify-content: center; }
+.demo .phone {
+  width: min(340px, 86vw);
+  border-radius: 34px; overflow: hidden;
+  border: 3px solid #1E293B; background: #020617;
+  box-shadow: 0 0 70px rgba(58,167,191,0.25), 0 30px 60px rgba(2,6,17,0.5);
+}
+.demo video { display: block; width: 100%; height: auto; }
+
+/* العناوين */
+section { padding: 56px 0 8px; }
+section h2 {
+  text-align: center; font-weight: 900; font-size: clamp(26px, 4.5vw, 36px);
+  margin-bottom: 34px; text-wrap: balance;
+}
+section h2 .accent { color: var(--accent); }
+
+/* الخطوات */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.step {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 26px 22px; text-align: center;
+}
+.step .num {
+  width: 46px; height: 46px; margin: 0 auto 14px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(58,167,191,0.15); color: var(--accent);
+  border: 2px solid rgba(58,167,191,0.45);
+  border-radius: 50%; font-weight: 900; font-size: 22px;
+}
+.step h3 { font-weight: 700; font-size: 19px; margin-bottom: 6px; }
+.step p { color: var(--dim); font-size: 15px; line-height: 1.9; }
+
+/* لقطات الشاشة */
+.shots {
+  display: flex; gap: 16px; overflow-x: auto; padding: 4px 4px 18px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.shots img {
+  width: 230px; flex-shrink: 0; scroll-snap-align: center;
+  border-radius: 22px; border: 1px solid var(--border);
+}
+
+/* المزايا */
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.feature {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 18px; padding: 20px 22px;
+  display: flex; align-items: flex-start; gap: 12px;
+}
+.feature .tick { color: var(--success); font-weight: 900; font-size: 20px; line-height: 1.7; }
+.feature div h3 { font-weight: 700; font-size: 17px; }
+.feature div p { color: var(--dim); font-size: 14px; line-height: 1.8; margin-top: 2px; }
+
+/* السعر */
+.pricing { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 700px; margin: 0 auto; }
+.price-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 22px; padding: 30px 26px; text-align: center;
+}
+.price-card.pro { border-color: rgba(58,167,191,0.55); }
+.price-card .plan { font-weight: 700; font-size: 18px; color: var(--dim); }
+.price-card .price { font-weight: 900; font-size: 36px; margin: 8px 0; }
+.price-card .price small { font-size: 16px; font-weight: 600; color: var(--dim); }
+.price-card p { color: var(--dim); font-size: 14.5px; line-height: 1.9; }
+.price-card .price .free { color: var(--success); }
+
+/* الأسئلة */
+.faq { max-width: 760px; margin: 0 auto; }
+.faq details {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 16px 22px; margin-bottom: 12px;
+}
+.faq summary { font-weight: 700; font-size: 16.5px; cursor: pointer; }
+.faq details p { color: var(--dim); font-size: 15px; line-height: 2; padding-top: 10px; }
+
+/* الختام */
+.final { text-align: center; padding: 70px 0 30px; }
+.final img.appicon { width: 92px; height: 92px; border-radius: 22px;
+  box-shadow: 0 0 50px rgba(58,167,191,0.4); margin-bottom: 16px; }
+.final h2 { margin-bottom: 8px; }
+.final .sub { color: var(--dim); margin-bottom: 26px; }
+
+footer {
+  border-top: 1px solid var(--border); margin-top: 60px;
+  padding: 28px 0 40px; text-align: center; color: var(--dim); font-size: 14px;
+}
+footer .links { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-bottom: 12px; }
+footer a { color: var(--dim); text-decoration: none; }
+footer a:hover { color: var(--accent); }
+footer .handle { color: var(--accent); direction: ltr; unicode-bidi: embed; }
+
+@media (max-width: 760px) {
+  .steps { grid-template-columns: 1fr; }
+  .features { grid-template-columns: 1fr; }
+  .pricing { grid-template-columns: 1fr; }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  .features { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <img src="assets/icon.png" alt="أيقونة المصحح الذكي" />
+      <span>المصحح الذكي</span>
+    </div>
+    <a class="store-link" href="https://apps.apple.com/app/id6792866705">حمّل التطبيق</a>
+  </div>
+
+  <div class="hero">
+    <h1>صحح 30 ورقة<br /><span class="accent">بأقل من دقيقة!</span></h1>
+    <p class="sub">وجّه كاميرا جوالك على ورقة التظليل، والدرجة تطلع فوراً. بدون إنترنت، بدون حسابات، ودرجات طلابك ما تطلع من جهازك.</p>
+    <div class="cta">
+      <a class="badge" href="https://apps.apple.com/app/id6792866705"><img src="assets/badge.png" alt="حمله من App Store" /></a>
+      <div class="trial">تجربة مجانية: <b>اختبار كامل و20 ورقة</b></div>
+    </div>
+  </div>
+
+  <div class="demo">
+    <div class="phone">
+      <video controls playsinline preload="metadata" poster="assets/poster.jpg">
+        <source src="assets/demo.mp4" type="video/mp4" />
+      </video>
+    </div>
+  </div>
+
+  <section>
+    <h2>ثلاث خطوات <span class="accent">وتخلص</span></h2>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>أنشئ اختبارك</h3>
+        <p>حدد عدد الأسئلة والخيارات ومفتاح الإجابة، مع دعم النماذج المتعددة</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>اطبع ورقة الإجابة</h3>
+        <p>التطبيق يولّد ورقة التظليل جاهزة PDF أو صورة تضمها لملف أسئلتك</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>امسح بالكاميرا</h3>
+        <p>ورقة ورا ورقة والدرجات تُرصد وتنحفظ فوراً، مع تنبيهك لأي ورقة تحتاج مراجعتك</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>من داخل <span class="accent">التطبيق</span></h2>
+    <div class="shots">
+      <img src="assets/shots/ar-welcome.jpg" alt="شاشة البداية" />
+      <img src="assets/shots/ar-key.jpg" alt="مفتاح الإجابة" />
+      <img src="assets/shots/ar-print.jpg" alt="طباعة ورقة الإجابة" />
+      <img src="assets/shots/ar-scan.jpg" alt="المسح بالكاميرا" />
+      <img src="assets/shots/ar-results.jpg" alt="النتائج والإحصائيات" />
+    </div>
+  </section>
+
+  <section>
+    <h2>مصمم <span class="accent">للمعلم</span></h2>
+    <div class="features">
+      <div class="feature"><div class="tick">✓</div><div><h3>بدون إنترنت تماماً</h3><p>يشتغل في الفصل والبر والقبو، كل شيء على جهازك</p></div></div>
+      <div class="feature"><div class="tick">✓</div><div><h3>نماذج متعددة</h3><p>نموذج أ وب وج لنفس الاختبار، والتطبيق يميزها تلقائياً من الورقة</p></div></div>
+      <div class="feature"><div class="tick">✓</div><div><h3>إحصائيات لكل سؤال</h3><p>اعرف أي سؤال أخطأ فيه أغلب الطلاب قبل ما ترجع تشرح</p></div></div>
+      <div class="feature"><div class="tick">✓</div><div><h3>تصدير الدرجات</h3><p>ملف CSV جاهز للرصد يفتح في إكسل بأسماء طلابك</p></div></div>
+      <div class="feature"><div class="tick">✓</div><div><h3>تقارير PDF</h3><p>تقرير نتائج كامل تشاركه أو تطبعه بضغطة</p></div></div>
+      <div class="feature"><div class="tick">✓</div><div><h3>خصوصية كاملة</h3><p>بدون حسابات وبدون خوادم، درجات طلابك ملكك وحدك</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>السعر <span class="accent">ببساطة</span></h2>
+    <div class="pricing">
+      <div class="price-card">
+        <div class="plan">للتجربة</div>
+        <div class="price"><span class="free">مجاناً</span></div>
+        <p>اختبار كامل بكل المزايا و20 ورقة مصححة، بدون إدخال أي بيانات دفع</p>
+      </div>
+      <div class="price-card pro">
+        <div class="plan">الباقة المميزة</div>
+        <div class="price">14.99 ر.س <small>سنوياً</small></div>
+        <p>اختبارات وأوراق بلا حدود، اشتراك واحد يغطي سنة دراسية كاملة</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>أسئلة <span class="accent">شائعة</span></h2>
+    <div class="faq">
+      <details>
+        <summary>هل يصحح أي ورقة اختبار؟</summary>
+        <p>التصحيح يكون على أوراق التظليل اللي يولّدها التطبيق نفسه، لأنها مصممة بعلامات تتيح للكاميرا قراءتها بدقة عالية. تنشئ الاختبار وتطبع ورقته خلال دقيقة.</p>
+      </details>
+      <details>
+        <summary>هل يحتاج إنترنت أو حساب؟</summary>
+        <p>لا. التطبيق يعمل بالكامل بدون إنترنت وبدون تسجيل أي حساب، وكل بياناتك محفوظة على جهازك فقط.</p>
+      </details>
+      <details>
+        <summary>ماذا لو ظلل الطالب إجابتين أو مسح إجابته؟</summary>
+        <p>التطبيق يكتشف التظليل المزدوج والإجابات الغامضة ويعرضها عليك فوراً أثناء المسح لتحسمها بلمسة، فلا تمر ورقة مشكوك فيها بدون علمك.</p>
+      </details>
+      <details>
+        <summary>هل يتوفر لأندرويد؟</summary>
+        <p>حالياً متوفر لأجهزة iPhone وiPad، ونسخة أندرويد قيد العمل.</p>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <img class="appicon" src="assets/icon.png" alt="المصحح الذكي" />
+    <h2>وقتك أثمن من <span class="accent">التصحيح اليدوي</span></h2>
+    <p class="sub">حمّله الآن وجرّبه مجاناً في اختبارك القادم</p>
+    <div class="cta">
+      <a class="badge" href="https://apps.apple.com/app/id6792866705"><img src="assets/badge.png" alt="حمله من App Store" /></a>
+    </div>
+  </div>
+
+  <footer>
+    <div class="links">
+      <a href="https://seen360.github.io/smart-grader-legal/privacy.html">سياسة الخصوصية</a>
+      <a href="https://seen360.github.io/smart-grader-legal/support.html">الدعم والتواصل</a>
+      <a href="https://x.com/smartgraderapp">تابعنا على X <span class="handle">@smartgraderapp</span></a>
+    </div>
+    <div>المصحح الذكي © 2026</div>
+  </footer>
+</div>
+</body>
+</html>
